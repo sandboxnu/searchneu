@@ -108,7 +108,7 @@ export async function verifyPhoneAction(phoneNumber: string, code: string) {
 
     try {
       await twilio.messages.create({
-        body: "Your phone number has been verified for notifications from SearchNEU! Toggle a section's trackers to receive notifications when a seat becomes available",
+        body: "Your phone number has been verified for notifications from SearchNEU! Toggle a section's trackers to receive notifications when a seat becomes available.",
         from: process.env.TWILIO_PHONE_NUMBER,
         to: phoneNumber,
       });

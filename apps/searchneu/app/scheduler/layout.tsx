@@ -6,7 +6,7 @@ export default async function Layout({ children }: LayoutProps<"/rooms">) {
   return (
     <div className="flex h-screen flex-col overflow-hidden pt-4">
       <Header />
-      <DesktopOnlyDialog feature="The scheduler" />
+      <DesktopOnlyDialog feature="Scheduler" />
       <SignInRequiredDialog
           feature="Scheduler"
           description={

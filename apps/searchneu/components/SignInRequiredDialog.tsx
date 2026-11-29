@@ -47,6 +47,13 @@ export function SignInRequiredDialog({
         setShowSignIn(true);
     }
 
+    function handleSignInDialogClose() {
+        setShowSignIn(false);
+        if (redirectOnDismissTo) {
+            router.replace(redirectOnDismissTo);
+        }
+    }
+
     return (
         <>
             <Dialog
@@ -71,8 +78,7 @@ export function SignInRequiredDialog({
                 </DialogContent>
             </Dialog>
             {showSignIn && (
-                <SignIn redirectUrl={pathname} closeFn={() => setShowSignIn(false)} />
-            )}
+                <SignIn redirectUrl={pathname} closeFn={handleSignInDialogClose} />            )}
         </>
     );
 }

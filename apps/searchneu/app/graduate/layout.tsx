@@ -8,12 +8,12 @@ export default async function Layout({ children }: LayoutProps<"/graduate">) {
       <Header />
       <DesktopOnlyDialog feature="The graduate planner" />
       <SignInRequiredDialog
-          feature="Graduate"
-          description={
-            "SearchNEU Graduate makes it easy to build your college schedule year by year. Track " +
-              "your completed credits, plan future semesters, and stay on top of your degree " +
-              "requirements.\n\nSign in to save your progress and pick up where you left off."
-          }
+        feature="Graduate"
+        description={
+          "SearchNEU Graduate makes it easy to build your college schedule year by year. Track " +
+          "your completed credits, plan future semesters, and stay on top of your degree " +
+          "requirements.\n\nSign in to save your progress and pick up where you left off."
+        }
       />
       <div className="hidden sm:contents">{children}</div>
     </div>

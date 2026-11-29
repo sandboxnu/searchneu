@@ -69,12 +69,12 @@ export function NavBar({
         <span>Planner</span>
       </Link>
       <Link
-          href="/scheduler"
-          data-active={pathname.includes("/scheduler")}
-          className="bg-neu0 data-[active=true]:border-neu3 flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border p-2 px-4 text-sm"
+        href="/scheduler"
+        data-active={pathname.includes("/scheduler")}
+        className="bg-neu0 data-[active=true]:border-neu3 flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border p-2 px-4 text-sm"
       >
-          <CalendarIcon className="size-4" />
-          <span> Scheduler</span>
+        <CalendarIcon className="size-4" />
+        <span> Scheduler</span>
       </Link>
       <Link
         href="/catalog"
@@ -84,14 +84,14 @@ export function NavBar({
         <BookMarkedIcon className="size-4" />
         <span>Catalog</span>
       </Link>
-        <Link
-          href="/notifications"
-          data-active={pathname.includes("/notifications")}
-          className="bg-neu0 data-[active=true]:border-neu3 flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border p-2 px-4 text-sm"
-        >
-          <BellIcon className="size-4" />
-          <span>Notifications</span>
-        </Link>
+      <Link
+        href="/notifications"
+        data-active={pathname.includes("/notifications")}
+        className="bg-neu0 data-[active=true]:border-neu3 flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border p-2 px-4 text-sm"
+      >
+        <BellIcon className="size-4" />
+        <span>Notifications</span>
+      </Link>
       <Link
         href="/faq"
         data-active={pathname.includes("/faq")}

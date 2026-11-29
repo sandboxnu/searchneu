@@ -48,7 +48,7 @@ function CyclingHeart() {
 
 export function LinkColumn({
   name,
-  labels
+  labels,
 }: {
   name: string;
   labels: [string, string][];
@@ -57,15 +57,15 @@ export function LinkColumn({
     <div className="mr-5 mb-6 ml-15 flex w-fit flex-1 flex-col items-start gap-2 md:ml-0 xl:w-45">
       <p className="text-neu5 text-xs font-bold uppercase">{name}</p>
       {labels.map(([label, href], index) => (
-          <Link
-            key={index}
-            href={href}
-            className="text-neu8 hover:text-neu8/80 z-10 text-base"
-            target={href.startsWith("http") ? "_blank" : undefined}
-          >
-            {label}
-          </Link>
-        ))}
+        <Link
+          key={index}
+          href={href}
+          className="text-neu8 hover:text-neu8/80 z-10 text-base"
+          target={href.startsWith("http") ? "_blank" : undefined}
+        >
+          {label}
+        </Link>
+      ))}
     </div>
   );
 }

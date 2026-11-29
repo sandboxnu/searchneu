@@ -95,17 +95,17 @@ function MobileNavLinks({ flags }: MobileNavParams) {
         }
       />
       <SheetClose
-          nativeButton={false}
-          render={
-            <Link
-              href="/scheduler"
-              data-active={pathname.includes("/scheduler")}
-              className="bg-neu0 data-[active=true]:border-neu3 flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border p-2 px-4 text-sm"
-            >
-              <CalendarIcon className="size-4" />
-              <span>Scheduler</span>
-            </Link>
-          }
+        nativeButton={false}
+        render={
+          <Link
+            href="/scheduler"
+            data-active={pathname.includes("/scheduler")}
+            className="bg-neu0 data-[active=true]:border-neu3 flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border p-2 px-4 text-sm"
+          >
+            <CalendarIcon className="size-4" />
+            <span>Scheduler</span>
+          </Link>
+        }
       />
       <SheetClose
         nativeButton={false}
@@ -121,17 +121,17 @@ function MobileNavLinks({ flags }: MobileNavParams) {
         }
       />
       <SheetClose
-          nativeButton={false}
-          render={
-            <Link
-              href="/notifications"
-              data-active={pathname.includes("/notifications")}
-              className="bg-neu0 data-[active=true]:border-neu3 flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border p-2 px-4 text-sm"
-            >
-              <BellIcon className="size-4" />
-              <span>Notifications</span>
-            </Link>
-          }
+        nativeButton={false}
+        render={
+          <Link
+            href="/notifications"
+            data-active={pathname.includes("/notifications")}
+            className="bg-neu0 data-[active=true]:border-neu3 flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border p-2 px-4 text-sm"
+          >
+            <BellIcon className="size-4" />
+            <span>Notifications</span>
+          </Link>
+        }
       />
       <SheetClose
         nativeButton={false}

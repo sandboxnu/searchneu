@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useCallback } from "react";
+import { useMemo, useRef, useCallback, useEffect } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { type SectionWithCourse } from "@/lib/scheduler/filters";
 import { type CourseColor } from "@/lib/scheduler/courseColors";
@@ -38,6 +38,7 @@ interface ScheduleSidebarProps {
   onTabChange: (tab: SidebarTab) => void;
   onSelectSchedule: (scheduleKey: string) => void;
   onToggleFavorite: (scheduleKey: string) => void;
+  showFavorites?: boolean;
 }
 
 const SKELETON_DAYS = ["S", "M", "T", "W", "TH", "F", "S"];
@@ -108,6 +109,7 @@ export function ScheduleSidebar({
   onTabChange,
   onSelectSchedule,
   onToggleFavorite,
+  showFavorites = true,
 }: ScheduleSidebarProps) {
   "use no memo"; // issue: https://github.com/TanStack/virtual/issues/743
 
@@ -145,11 +147,15 @@ export function ScheduleSidebar({
   );
 
   const tabItems: { key: SidebarTab; label: string; count: number }[] = [
-    {
-      key: "favorites",
-      label: "FAVORITES",
-      count: favoritedKeys.size,
-    },
+    ...(showFavorites
+      ? [
+          {
+            key: "favorites" as const,
+            label: "FAVORITES",
+            count: favoritedKeys.size,
+          },
+        ]
+      : []),
     {
       key: "filters",
       label: "FILTERED",
@@ -161,6 +167,10 @@ export function ScheduleSidebar({
       count: allSchedules.length,
     },
   ];
+
+  useEffect(() => {
+    if (!showFavorites && activeTab == "favorites") onTabChange("filters");
+  }, [showFavorites, activeTab, onTabChange]);
 
   return (
     <div className="flex h-full w-77.5 shrink-0 flex-col">
@@ -227,6 +237,7 @@ export function ScheduleSidebar({
                     scheduleIndex={virtualItem.index}
                     onClick={() => handleSelect(key)}
                     onToggleFavorite={() => handleToggleFav(key)}
+                    showFavorite={showFavorites}
                   />
                 </div>
               );

@@ -20,33 +20,30 @@ export default async function Page({
     headers: await headers(),
   });
 
-  if (!session) {
-    redirect("/");
-  }
+  if (session) {
+    const params = await searchParams;
+    const planId = params.planId ? parseInt(params.planId) : null;
 
-  const params = await searchParams;
-  const planId = params.planId ? parseInt(params.planId) : null;
+    if (!planId || isNaN(planId)) {
+      return <div>Invalid or missing plan ID</div>;
+    }
 
-  if (!planId || isNaN(planId)) {
-    return <div>Invalid or missing plan ID</div>;
-  }
+    let plan;
+    try {
+      plan = await db.query.savedPlansT.findFirst({
+        where: and(
+          eq(savedPlansT.id, planId),
+          eq(savedPlansT.userId, session.user.id),
+        ),
+      });
+    } catch (error) {
+      console.error("Error loading plan:", error);
+      return notFound();
+    }
 
-  let plan;
-
-  try {
-    plan = await db.query.savedPlansT.findFirst({
-      where: and(
-        eq(savedPlansT.id, planId),
-        eq(savedPlansT.userId, session.user.id),
-      ),
-    });
-  } catch (error) {
-    console.error("Error loading plan:", error);
-    return notFound();
-  }
-
-  if (!plan) {
-    return notFound();
+    if (!plan) {
+      return notFound();
+    }
   }
 
   // Fetch available NUPath options

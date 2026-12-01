@@ -21,6 +21,7 @@ interface SchedulerViewProps {
   isLoading: boolean;
   sidebarTab: SidebarTab;
   onToggleFavorite: () => void;
+  showFavorite?: boolean;
 }
 
 export function SchedulerView({
@@ -32,6 +33,7 @@ export function SchedulerView({
   isLoading,
   sidebarTab,
   onToggleFavorite,
+  showFavorite = true,
 }: SchedulerViewProps) {
   const currentSchedule = useMemo(() => {
     if (!selectedScheduleKey) return schedules[0] ?? allSchedules[0] ?? null;
@@ -91,20 +93,22 @@ export function SchedulerView({
             <h1 className="text-neu8 text-2xl font-bold">
               Schedule {currentScheduleIndex + 1}
             </h1>
-            <button onClick={onToggleFavorite} className="cursor-pointer">
-              <svg
-                width="19"
-                height="19"
-                viewBox="0 0 24 24"
-                fill={isFavorited ? "#E63946" : "none"}
-                stroke={isFavorited ? "#E63946" : "#858585"}
-                strokeWidth="2"
-                strokeLinejoin="round"
-                strokeLinecap="round"
-              >
-                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-              </svg>
-            </button>
+            {showFavorite && (
+              <button onClick={onToggleFavorite} className="cursor-pointer">
+                <svg
+                  width="19"
+                  height="19"
+                  viewBox="0 0 24 24"
+                  fill={isFavorited ? "#E63946" : "none"}
+                  stroke={isFavorited ? "#E63946" : "#858585"}
+                  strokeWidth="2"
+                  strokeLinejoin="round"
+                  strokeLinecap="round"
+                >
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                </svg>
+              </button>
+            )}
           </div>
         </div>
       )}

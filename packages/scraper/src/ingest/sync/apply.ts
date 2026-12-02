@@ -26,6 +26,7 @@ import {
   type SectionValues,
 } from "./plan";
 import type { TombstoneChange } from "./tombstone";
+import { Section } from "../../types";
 
 export interface NotifiableSection {
   sectionId: number;
@@ -93,9 +94,10 @@ export function notificationsFrom(plan: Plan): {
 
   for (const part of plan.parts) {
     for (const update of part.sections.update) {
-      if (opened(update, "seatRemaining")) {
+      if (changed(update, "seatRemaining")) {
         seatOpened.push({ sectionId: update.id, crn: update.crn });
       } else if (opened(update, "waitlistRemaining")) {
+        // only check if waitlist seat has opened
         // a section with real seats is not also a waitlist notification
         waitlistOpened.push({ sectionId: update.id, crn: update.crn });
       }
@@ -112,6 +114,38 @@ function opened(
   const next = update.changes[field];
   const previous = update.before[field];
   return previous === 0 && next !== undefined && next > 0;
+}
+
+const REMAINING_SEATS_TO_NOTIFY = [5, 2, 1, 0];
+
+/**
+ * Determines if a section's seat count has changed upon update.
+ *
+ * Changes are _currently_ defined as:
+ * - A seat opening (0 to any number)
+ * - 5, 2, 1, 0 seats remaining
+ *
+ * @param update the updated section
+ * @param field seats remaining
+ * @returns whether an updated section's seat count has changed
+ */
+function changed(
+  update: SectionUpdate,
+  field: "seatRemaining" | "waitlistRemaining",
+): boolean {
+  const next = update.changes[field];
+  const previous = update.before[field];
+  if (previous === undefined || next === undefined) {
+    return false;
+  }
+  // notifies if a section has opened a seat in general
+  if (previous === 0) {
+    return next > 0;
+  }
+  // notifies if a sections' seat count has decreased to a defined number
+  return REMAINING_SEATS_TO_NOTIFY.some(
+    (seat) => previous > seat && seat === next,
+  );
 }
 
 /**

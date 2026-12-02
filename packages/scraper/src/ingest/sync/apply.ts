@@ -26,7 +26,6 @@ import {
   type SectionValues,
 } from "./plan";
 import type { TombstoneChange } from "./tombstone";
-import { Section } from "../../types";
 
 export interface NotifiableSection {
   sectionId: number;
@@ -97,7 +96,6 @@ export function notificationsFrom(plan: Plan): {
       if (changed(update, "seatRemaining")) {
         seatOpened.push({ sectionId: update.id, crn: update.crn });
       } else if (opened(update, "waitlistRemaining")) {
-        // only check if waitlist seat has opened
         // a section with real seats is not also a waitlist notification
         waitlistOpened.push({ sectionId: update.id, crn: update.crn });
       }
@@ -116,14 +114,14 @@ function opened(
   return previous === 0 && next !== undefined && next > 0;
 }
 
-const REMAINING_SEATS_TO_NOTIFY = [5, 2, 1, 0];
+const NOTIF_TIERS = [5, 2, 1, 0];
 
 /**
  * Determines if a section's seat count has changed upon update.
  *
  * Changes are _currently_ defined as:
  * - A seat opening (0 to any number)
- * - 5, 2, 1, 0 seats remaining
+ * - Sitting within the tiers [5, 2, 1, 0] seats remaining
  *
  * @param update the updated section
  * @param field seats remaining
@@ -138,14 +136,25 @@ function changed(
   if (previous === undefined || next === undefined) {
     return false;
   }
-  // notifies if a section has opened a seat in general
-  if (previous === 0) {
-    return next > 0;
+  // notifies if no seats remaining
+  if (next === 0) {
+    return true;
   }
-  // notifies if a sections' seat count has decreased to a defined number
-  return REMAINING_SEATS_TO_NOTIFY.some(
-    (seat) => previous > seat && seat === next,
-  );
+  // notifies if a section has an opening
+  if (previous === 0) {
+    return true;
+  }
+  // notifies if a section's seat count has decreased within a tier
+  for (let i = 0; i < NOTIF_TIERS.length - 1; i++) {
+    if (
+      previous > NOTIF_TIERS[i] &&
+      NOTIF_TIERS[i] >= next &&
+      NOTIF_TIERS[i + 1] <= next
+    ) {
+      return true;
+    }
+  }
+  return false;
 }
 
 /**

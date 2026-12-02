@@ -90,14 +90,6 @@ describe("notificationsFrom", () => {
     assert.deepEqual(result.seatOpened, [{ sectionId: 1, crn: "1" }]);
   });
 
-  test("ignores seats that merely moved and are not a defined seat count", () => {
-    const result = notificationsFrom(
-      planWith([update("1", { seatRemaining: 4 }, { seatRemaining: 7 })]),
-    );
-
-    assert.deepEqual(result.seatOpened, []);
-  });
-
   describe("changed", () => {
     test("notify when a section has 5 seats left", () => {
       const result = notificationsFrom(
@@ -123,20 +115,87 @@ describe("notificationsFrom", () => {
       assert.deepEqual(result.seatOpened, [{ sectionId: 1, crn: "1" }]);
     });
 
-    test("does not notify when a seat count has increased to defined number", () => {
-      const result = [
-        notificationsFrom(
-          planWith([update("1", { seatRemaining: 5 }, { seatRemaining: 4 })]),
-        ),
-        notificationsFrom(
-          planWith([update("2", { seatRemaining: 2 }, { seatRemaining: 1 })]),
-        ),
-        // a section opening from 0 seats to 1 seat is defined as an opening and should be notified
-      ];
-
-      for (const r of result) {
-        assert.deepEqual(r.seatOpened, []);
+    describe("tier boundaries", () => {
+      // true when a seat count dropping should be notified
+      function notifies(previous: number, next: number): boolean {
+        const result = notificationsFrom(
+          planWith([
+            update("1", { seatRemaining: next }, { seatRemaining: previous }),
+          ]),
+        );
+        return result.seatOpened.length > 0;
       }
+
+      test("notifies when the count lands exactly on a tier from above", () => {
+        assert.equal(notifies(6, 5), true);
+        assert.equal(notifies(3, 2), true);
+        assert.equal(notifies(2, 1), true);
+        assert.equal(notifies(1, 0), true);
+      });
+
+      test("notifies when the count lands exactly on 0", () => {
+        assert.equal(notifies(2, 0), true);
+        assert.equal(notifies(6, 0), true);
+      });
+
+      test("notifies when the count skips over tiers", () => {
+        assert.equal(notifies(6, 2), true);
+        assert.equal(notifies(6, 1), true);
+        assert.equal(notifies(5, 1), true);
+        assert.equal(notifies(5, 0), true);
+      });
+
+      test("notifies when the count lands between tiers from above the band", () => {
+        assert.equal(notifies(6, 4), true);
+        assert.equal(notifies(6, 3), true);
+      });
+
+      test("does not notify when the count drops within a band it is already in", () => {
+        assert.equal(notifies(5, 4), false);
+        assert.equal(notifies(5, 3), false);
+        assert.equal(notifies(4, 3), false);
+      });
+
+      test("does not notify when the count stays on the same tier", () => {
+        assert.equal(notifies(5, 5), false);
+        assert.equal(notifies(2, 2), false);
+        assert.equal(notifies(1, 1), false);
+      });
+
+      test("does not notify when the count stays above every tier", () => {
+        assert.equal(notifies(10, 9), false);
+        assert.equal(notifies(7, 6), false);
+      });
+
+      test("does not notify when the count increases", () => {
+        assert.equal(notifies(1, 2), false);
+        assert.equal(notifies(2, 5), false);
+        assert.equal(notifies(4, 5), false);
+        assert.equal(notifies(1, 5), false);
+        // a section opening from 0 seats to 1 seat is defined as an opening and should be notified
+      });
+
+      test("does not notify when the seat field is missing", () => {
+        const missingNext = notificationsFrom(
+          planWith([
+            update("1", { faculty: "Hopper, Grace" }, { seatRemaining: 6 }),
+          ]),
+        );
+        const missingPrevious = notificationsFrom(
+          planWith([update("1", { seatRemaining: 2 }, {})]),
+        );
+
+        assert.deepEqual(missingNext.seatOpened, []);
+        assert.deepEqual(missingPrevious.seatOpened, []);
+      });
+    });
+
+    test("ignores increase in seats when not an opening", () => {
+      const result = notificationsFrom(
+        planWith([update("1", { seatRemaining: 11 }, { seatRemaining: 8 })]),
+      );
+
+      assert.deepEqual(result.seatOpened, []);
     });
   });
 
@@ -150,7 +209,7 @@ describe("notificationsFrom", () => {
     assert.deepEqual(result.waitlistOpened, [{ sectionId: 1, crn: "1" }]);
   });
 
-  test("ignores an increase in waitlist count when not 0", () => {
+  test("ignores an increase in waitlist count when not an opening", () => {
     const result = notificationsFrom(
       planWith([
         update("1", { waitlistRemaining: 7 }, { waitlistRemaining: 4 }),

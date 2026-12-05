@@ -790,6 +790,7 @@ export function SchedulerWrapper({
           onLockedCourseIdsChange={handleLockedCourseIdsChange}
           planId={planIdFromUrl ? parseInt(planIdFromUrl) : undefined}
           onSchedulesGenerated={onSchedulesGenerated}
+          isGuest={!signedIn}
         />
       </div>
       <div className="flex min-w-0 flex-1 overflow-hidden pl-6">

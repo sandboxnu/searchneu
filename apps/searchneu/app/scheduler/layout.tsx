@@ -10,11 +10,11 @@ export default async function Layout({ children }: LayoutProps<"/rooms">) {
       <SignInRequiredDialog
         feature="Scheduler"
         description={
-          "The SearchNEU Scheduler helps you build your ideal class schedule by automatically " +
-          "generating valid schedule combinations based on your course selections and " +
-          "preferences.\n\nSign in to save your plans and access them later."
+          "You're using Scheduler in Guest Mode.\n\nThe SearchNEU Scheduler helps you build" +
+          " your ideal class schedule by automatically generating valid schedule combinations " +
+          "based on your course selections and preferences.\n\nSign in to unlock add-on features " +
+          "like saving your plans and favoriting schedules."
         }
-        redirectOnDismissTo="/"
       />
       <div className="hidden min-h-0 flex-1 sm:block">{children}</div>
     </div>

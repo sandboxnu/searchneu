@@ -11,6 +11,12 @@ import { Searchskie } from "@/components/icons/Searchskie";
 import { type SidebarTab } from "../right-sidebar/ScheduleSidebar";
 import { CalendarView } from "./CalendarView";
 import { CourseInfoPopup } from "./CourseInfoPopup/CourseInfoPopup";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { cn } from "@/lib/cn";
 
 interface SchedulerViewProps {
   schedules: SectionWithCourse[][];
@@ -21,6 +27,8 @@ interface SchedulerViewProps {
   isLoading: boolean;
   sidebarTab: SidebarTab;
   onToggleFavorite: () => void;
+  showFavorite?: boolean;
+  isGuest?: boolean;
 }
 
 export function SchedulerView({
@@ -32,6 +40,8 @@ export function SchedulerView({
   isLoading,
   sidebarTab,
   onToggleFavorite,
+  showFavorite = true,
+  isGuest = false,
 }: SchedulerViewProps) {
   const currentSchedule = useMemo(() => {
     if (!selectedScheduleKey) return schedules[0] ?? allSchedules[0] ?? null;
@@ -79,6 +89,11 @@ export function SchedulerView({
   const showLoading = isLoading && !hasSchedules;
   const showEmpty = !isLoading && !hasSchedules;
 
+  function handleStarClick() {
+    if (isGuest) return;
+    onToggleFavorite();
+  }
+
   return (
     <div
       className="flex h-[calc(100vh-72px)] w-full flex-col"
@@ -91,20 +106,39 @@ export function SchedulerView({
             <h1 className="text-neu8 text-2xl font-bold">
               Schedule {currentScheduleIndex + 1}
             </h1>
-            <button onClick={onToggleFavorite} className="cursor-pointer">
-              <svg
-                width="19"
-                height="19"
-                viewBox="0 0 24 24"
-                fill={isFavorited ? "#E63946" : "none"}
-                stroke={isFavorited ? "#E63946" : "#858585"}
-                strokeWidth="2"
-                strokeLinejoin="round"
-                strokeLinecap="round"
-              >
-                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-              </svg>
-            </button>
+            <Tooltip>
+              <TooltipTrigger
+                delay={0}
+                render={
+                  <button
+                    onClick={handleStarClick}
+                    aria-disabled={isGuest}
+                    className={cn(
+                      "cursor-pointer",
+                      isGuest && "cursor-not-allowed opacity-50",
+                    )}
+                  >
+                    <svg
+                      width="19"
+                      height="19"
+                      viewBox="0 0 24 24"
+                      fill={isFavorited ? "#E63946" : "none"}
+                      stroke={isFavorited ? "#E63946" : "#858585"}
+                      strokeWidth="2"
+                      strokeLinejoin="round"
+                      strokeLinecap="round"
+                    >
+                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                    </svg>
+                  </button>
+                }
+              />
+              {isGuest && (
+                <TooltipContent>
+                  <p>Sign in to favourite schedules</p>
+                </TooltipContent>
+              )}
+            </Tooltip>
           </div>
         </div>
       )}

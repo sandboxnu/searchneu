@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useCallback } from "react";
+import { useMemo, useRef, useCallback, useEffect } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { type SectionWithCourse } from "@/lib/scheduler/filters";
 import { type CourseColor } from "@/lib/scheduler/courseColors";
@@ -8,6 +8,11 @@ import { getScheduleKey } from "@/lib/scheduler/scheduleKey";
 import { MiniCalendar } from "../../shared/MiniCalendar";
 import { StarIcon } from "lucide-react";
 import { cn } from "@/lib/cn";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 export type SidebarTab = "favorites" | "filters" | "all";
 
@@ -38,6 +43,7 @@ interface ScheduleSidebarProps {
   onTabChange: (tab: SidebarTab) => void;
   onSelectSchedule: (scheduleKey: string) => void;
   onToggleFavorite: (scheduleKey: string) => void;
+  isGuest?: boolean;
 }
 
 const SKELETON_DAYS = ["S", "M", "T", "W", "TH", "F", "S"];
@@ -108,6 +114,7 @@ export function ScheduleSidebar({
   onTabChange,
   onSelectSchedule,
   onToggleFavorite,
+  isGuest = false,
 }: ScheduleSidebarProps) {
   "use no memo"; // issue: https://github.com/TanStack/virtual/issues/743
 
@@ -146,7 +153,7 @@ export function ScheduleSidebar({
 
   const tabItems: { key: SidebarTab; label: string; count: number }[] = [
     {
-      key: "favorites",
+      key: "favorites" as const,
       label: "FAVORITES",
       count: favoritedKeys.size,
     },
@@ -167,26 +174,45 @@ export function ScheduleSidebar({
       {/* Tabs */}
       <div className="flex items-center gap-4 px-3 pt-6">
         <div className="border-neu3 flex items-center gap-4 border-b">
-          {tabItems.map((tab) => (
-            <button
-              key={tab.key}
-              onClick={() => onTabChange(tab.key)}
-              className={`-mb-px flex cursor-pointer items-center gap-1 py-1 text-xs font-bold uppercase transition-colors ${
-                activeTab === tab.key
-                  ? "border-neu5 text-neu6 border-b"
-                  : "text-neu4 hover:text-neu5 border-b border-transparent"
-              }`}
-            >
-              {tab.key === "favorites" && (
-                <StarIcon
-                  className={cn("text-neu4 size-3.5", {
-                    "text-neu6": activeTab === "favorites",
-                  })}
-                />
-              )}
-              {tab.label} ({tab.count})
-            </button>
-          ))}
+          {tabItems.map((tab) => {
+            const isDisabledFavorites = tab.key === "favorites" && isGuest;
+
+            const button = (
+              <button
+                key={tab.key}
+                onClick={() => {
+                  if (isDisabledFavorites) return;
+                  onTabChange(tab.key);
+                }}
+                aria-disabled={isDisabledFavorites}
+                className={`-mb-px flex cursor-pointer items-center gap-1 py-1 text-xs font-bold uppercase transition-colors ${
+                  activeTab === tab.key
+                    ? "border-neu5 text-neu6 border-b"
+                    : "text-neu4 hover:text-neu5 border-b border-transparent"
+                } ${isDisabledFavorites ? "cursor-not-allowed opacity-50" : ""}`}
+              >
+                {tab.key === "favorites" && (
+                  <StarIcon
+                    className={cn("text-neu4 size-3.5", {
+                      "text-neu6": activeTab === "favorites",
+                    })}
+                  />
+                )}
+                {tab.label} ({tab.count})
+              </button>
+            );
+
+            if (!isDisabledFavorites) return button;
+
+            return (
+              <Tooltip key={tab.key}>
+                <TooltipTrigger delay={0} render={button} />
+                <TooltipContent>
+                  <p>Sign in to favorite schedules</p>
+                </TooltipContent>
+              </Tooltip>
+            );
+          })}
         </div>
       </div>
 
@@ -227,6 +253,7 @@ export function ScheduleSidebar({
                     scheduleIndex={virtualItem.index}
                     onClick={() => handleSelect(key)}
                     onToggleFavorite={() => handleToggleFav(key)}
+                    isGuest={isGuest}
                   />
                 </div>
               );

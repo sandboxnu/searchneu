@@ -12,6 +12,7 @@ import { FiltersTab } from "./FiltersTab";
 import AddCoursesModal from "../../shared/modal/AddCoursesModal";
 import { GroupedTerms } from "@/lib/catalog/types";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/cn";
 
 interface FilterPanelProps {
   filters: ScheduleFilters;
@@ -25,6 +26,7 @@ interface FilterPanelProps {
   onLockedCourseIdsChange: (ids: Set<number>) => void;
   planId?: number;
   onSchedulesGenerated?: () => void;
+  isGuest?: boolean;
 }
 
 type Tab = "courses" | "filters";
@@ -41,6 +43,7 @@ export function FilterPanel({
   onLockedCourseIdsChange,
   planId,
   onSchedulesGenerated,
+  isGuest = false,
 }: FilterPanelProps) {
   const { openFeedback } = useFeedback();
   const [activeTab, setActiveTab] = useState<Tab>("courses");
@@ -103,9 +106,12 @@ export function FilterPanel({
       {/* Edit Courses button - courses tab only */}
       {activeTab === "courses" && (
         <Button
-          variant="outline"
+          variant={isGuest ? "default" : "outline"}
           onClick={() => setIsModalOpen(true)}
-          className="text-neu5 hover:text-neu7 text-sm font-semibold"
+          className={cn(
+            "text-sm font-semibold",
+            !isGuest && "text-neu5 hover:text-neu7",
+          )}
         >
           <Pencil className="h-2.5 w-2.5" />
           Edit Courses

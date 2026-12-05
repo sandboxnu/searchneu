@@ -8,7 +8,11 @@ import { getScheduleKey } from "@/lib/scheduler/scheduleKey";
 import { MiniCalendar } from "../../shared/MiniCalendar";
 import { StarIcon } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 export type SidebarTab = "favorites" | "filters" | "all";
 
@@ -166,112 +170,112 @@ export function ScheduleSidebar({
   ];
 
   return (
-      <div className="flex h-full w-77.5 shrink-0 flex-col">
-        {/* Tabs */}
-        <div className="flex items-center gap-4 px-3 pt-6">
-          <div className="border-neu3 flex items-center gap-4 border-b">
-            {tabItems.map((tab) => {
-              const isDisabledFavorites = tab.key === "favorites" && isGuest;
+    <div className="flex h-full w-77.5 shrink-0 flex-col">
+      {/* Tabs */}
+      <div className="flex items-center gap-4 px-3 pt-6">
+        <div className="border-neu3 flex items-center gap-4 border-b">
+          {tabItems.map((tab) => {
+            const isDisabledFavorites = tab.key === "favorites" && isGuest;
 
-              const button = (
-                  <button
-                      key={tab.key}
-                      onClick={() => {
-                        if (isDisabledFavorites) return;
-                        onTabChange(tab.key);
-                      }}
-                      aria-disabled={isDisabledFavorites}
-                      className={`-mb-px flex cursor-pointer items-center gap-1 py-1 text-xs font-bold uppercase transition-colors ${
-                          activeTab === tab.key
-                              ? "border-neu5 text-neu6 border-b"
-                              : "text-neu4 hover:text-neu5 border-b border-transparent"
-                      } ${isDisabledFavorites ? "cursor-not-allowed opacity-50" : ""}`}
-                  >
-                    {tab.key === "favorites" && (
-                        <StarIcon
-                            className={cn("text-neu4 size-3.5", {
-                              "text-neu6": activeTab === "favorites",
-                            })}
-                        />
-                    )}
-                    {tab.label} ({tab.count})
-                  </button>
-              );
+            const button = (
+              <button
+                key={tab.key}
+                onClick={() => {
+                  if (isDisabledFavorites) return;
+                  onTabChange(tab.key);
+                }}
+                aria-disabled={isDisabledFavorites}
+                className={`-mb-px flex cursor-pointer items-center gap-1 py-1 text-xs font-bold uppercase transition-colors ${
+                  activeTab === tab.key
+                    ? "border-neu5 text-neu6 border-b"
+                    : "text-neu4 hover:text-neu5 border-b border-transparent"
+                } ${isDisabledFavorites ? "cursor-not-allowed opacity-50" : ""}`}
+              >
+                {tab.key === "favorites" && (
+                  <StarIcon
+                    className={cn("text-neu4 size-3.5", {
+                      "text-neu6": activeTab === "favorites",
+                    })}
+                  />
+                )}
+                {tab.label} ({tab.count})
+              </button>
+            );
 
-              if (!isDisabledFavorites) return button;
+            if (!isDisabledFavorites) return button;
 
+            return (
+              <Tooltip key={tab.key}>
+                <TooltipTrigger delay={0} render={button} />
+                <TooltipContent>
+                  <p>Sign in to favorite schedules</p>
+                </TooltipContent>
+              </Tooltip>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Virtualized schedule list */}
+      <div
+        ref={scrollRef}
+        className="flex-1 scrollbar-none overflow-y-auto px-3 pt-3 pb-4 [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {displayedSchedules.length > 0 ? (
+          <div
+            style={{
+              height: `${virtualizer.getTotalSize()}px`,
+              position: "relative",
+              width: "100%",
+            }}
+          >
+            {virtualizer.getVirtualItems().map((virtualItem) => {
+              const schedule = displayedSchedules[virtualItem.index];
+              const key = scheduleKeys[virtualItem.index];
               return (
-                  <Tooltip key={tab.key}>
-                    <TooltipTrigger delay={0} render={button} />
-                    <TooltipContent>
-                      <p>Sign in to favorite schedules</p>
-                    </TooltipContent>
-                  </Tooltip>
+                <div
+                  key={key}
+                  ref={virtualizer.measureElement}
+                  data-index={virtualItem.index}
+                  style={{
+                    position: "absolute",
+                    top: 0,
+                    left: 0,
+                    width: "100%",
+                    transform: `translateY(${virtualItem.start}px)`,
+                  }}
+                >
+                  <MiniCalendar
+                    schedule={schedule}
+                    colorMap={colorMap}
+                    isSelected={key === selectedScheduleKey}
+                    isFavorited={favoritedKeys.has(key)}
+                    scheduleIndex={virtualItem.index}
+                    onClick={() => handleSelect(key)}
+                    onToggleFavorite={() => handleToggleFav(key)}
+                    isGuest={isGuest}
+                  />
+                </div>
               );
             })}
           </div>
-        </div>
-
-        {/* Virtualized schedule list */}
-        <div
-            ref={scrollRef}
-            className="flex-1 scrollbar-none overflow-y-auto px-3 pt-3 pb-4 [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
-        >
-          {displayedSchedules.length > 0 ? (
-              <div
-                  style={{
-                    height: `${virtualizer.getTotalSize()}px`,
-                    position: "relative",
-                    width: "100%",
-                  }}
-              >
-                {virtualizer.getVirtualItems().map((virtualItem) => {
-                  const schedule = displayedSchedules[virtualItem.index];
-                  const key = scheduleKeys[virtualItem.index];
-                  return (
-                      <div
-                          key={key}
-                          ref={virtualizer.measureElement}
-                          data-index={virtualItem.index}
-                          style={{
-                            position: "absolute",
-                            top: 0,
-                            left: 0,
-                            width: "100%",
-                            transform: `translateY(${virtualItem.start}px)`,
-                          }}
-                      >
-                        <MiniCalendar
-                            schedule={schedule}
-                            colorMap={colorMap}
-                            isSelected={key === selectedScheduleKey}
-                            isFavorited={favoritedKeys.has(key)}
-                            scheduleIndex={virtualItem.index}
-                            onClick={() => handleSelect(key)}
-                            onToggleFavorite={() => handleToggleFav(key)}
-                            isGuest={isGuest}
-                        />
-                      </div>
-                  );
-                })}
-              </div>
-          ) : isLoading ? (
-              <div className="flex flex-col gap-2">
-                {Array.from({ length: 6 }).map((_, i) => (
-                    <SkeletonMiniCalendar key={i} />
-                ))}
-              </div>
-          ) : (
-              <div className="flex h-full flex-col items-center justify-center gap-1 px-4 text-center">
-                <h2 className="text-neu7 text-base font-semibold">
-                  {EMPTY_STATES[activeTab].title}
-                </h2>
-                <p className="text-neu5 text-sm">
-                  {EMPTY_STATES[activeTab].description}
-                </p>
-              </div>
-          )}
-        </div>
+        ) : isLoading ? (
+          <div className="flex flex-col gap-2">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <SkeletonMiniCalendar key={i} />
+            ))}
+          </div>
+        ) : (
+          <div className="flex h-full flex-col items-center justify-center gap-1 px-4 text-center">
+            <h2 className="text-neu7 text-base font-semibold">
+              {EMPTY_STATES[activeTab].title}
+            </h2>
+            <p className="text-neu5 text-sm">
+              {EMPTY_STATES[activeTab].description}
+            </p>
+          </div>
+        )}
       </div>
+    </div>
   );
 }

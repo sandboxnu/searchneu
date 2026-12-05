@@ -43,7 +43,7 @@ export function FilterPanel({
   onLockedCourseIdsChange,
   planId,
   onSchedulesGenerated,
-  isGuest = false
+  isGuest = false,
 }: FilterPanelProps) {
   const { openFeedback } = useFeedback();
   const [activeTab, setActiveTab] = useState<Tab>("courses");
@@ -108,7 +108,10 @@ export function FilterPanel({
         <Button
           variant={isGuest ? "default" : "outline"}
           onClick={() => setIsModalOpen(true)}
-          className={cn("text-sm font-semibold", !isGuest && "text-neu5 hover:text-neu7")}
+          className={cn(
+            "text-sm font-semibold",
+            !isGuest && "text-neu5 hover:text-neu7",
+          )}
         >
           <Pencil className="h-2.5 w-2.5" />
           Edit Courses

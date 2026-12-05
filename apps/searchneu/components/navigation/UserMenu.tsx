@@ -28,10 +28,9 @@ export function UserIcon() {
       <Button className="h-9 font-bold" onClick={() => setShowSI(!showSI)}>
         Sign In
       </Button>
-      {showSI && <SignIn
-          redirectUrl={pathname}
-          closeFn={() => setShowSI(false)}
-      />}
+      {showSI && (
+        <SignIn redirectUrl={pathname} closeFn={() => setShowSI(false)} />
+      )}
     </>
   );
 }

@@ -29,8 +29,8 @@ export default async function Page({
       try {
         plan = await db.query.savedPlansT.findFirst({
           where: and(
-              eq(savedPlansT.id, planId),
-              eq(savedPlansT.userId, session.user.id),
+            eq(savedPlansT.id, planId),
+            eq(savedPlansT.userId, session.user.id),
           ),
         });
       } catch (error) {

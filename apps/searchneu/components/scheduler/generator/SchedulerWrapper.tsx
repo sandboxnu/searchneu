@@ -39,25 +39,25 @@ interface SchedulerWrapperProps {
 }
 
 export function SchedulerWrapper({
-                                   nupathOptions,
-                                   terms,
-                                   campuses,
-                                   nupaths,
-                                 }: SchedulerWrapperProps) {
+  nupathOptions,
+  terms,
+  campuses,
+  nupaths,
+}: SchedulerWrapperProps) {
   const { data: session, isPending } = authClient.useSession();
   const signedIn = isPending || session;
   const [, setGuestPlan] = useLocalStorage<PlanData | null>(
-      SCHEDULER_GUEST_PLAN_KEY,
-      null,
+    SCHEDULER_GUEST_PLAN_KEY,
+    null,
   );
   const router = useRouter();
 
   const [selectedScheduleKey, setSelectedScheduleKey] = useState<string | null>(
-      null,
+    null,
   );
   // Map of schedule key to favorited-schedule ID from the API
   const [favoritedSchedules, setFavoritedSchedules] = useState<
-      Map<string, number>
+    Map<string, number>
   >(new Map());
   // Store the plan ID from when we save the plan initially
   const [planId, setPlanId] = useState<number | null>(null);
@@ -73,7 +73,7 @@ export function SchedulerWrapper({
   // True on both server and client when we have a planId but haven't loaded schedules yet
   const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
   const [courseToSections, setCourseToSections] = useState<
-      Map<number, SectionWithCourse[]>
+    Map<number, SectionWithCourse[]>
   >(new Map());
 
   // Track whether we've already synced the plan to avoid duplicate syncs
@@ -153,7 +153,11 @@ export function SchedulerWrapper({
       raw = null;
     }
 
-    if (!raw?.courses || raw.courses.length === 0) return;
+    if (!raw?.courses || raw.courses.length === 0) {
+      migrationAttemptedRef.current = true;
+      router.replace("/scheduler");
+      return;
+    }
 
     migrationAttemptedRef.current = true;
 
@@ -192,7 +196,7 @@ export function SchedulerWrapper({
         if (!response.ok) {
           console.error("Failed to migrate guest plan:", response.status);
           toast(
-              "Couldn't save your guest plan to your account. It's still saved locally — try refreshing.",
+            "Couldn't save your guest plan to your account. It's still saved locally — try refreshing.",
           );
           return;
         }
@@ -203,13 +207,13 @@ export function SchedulerWrapper({
           migratedPlanId: createdPlan.id,
         } as StoredGuestPlan);
         toast(
-            `Your guest plan "${guestPlanToMigrate.name}" was saved to your account!`,
+          `Your guest plan "${guestPlanToMigrate.name}" was saved to your account!`,
         );
         router.replace(`/scheduler/generator?planId=${createdPlan.id}`);
       } catch (error) {
         console.error("Error migrating guest plan:", error);
         toast(
-            "Couldn't save your guest plan to your account. It's still saved locally — try refreshing.",
+          "Couldn't save your guest plan to your account. It's still saved locally — try refreshing.",
         );
       }
     };
@@ -278,11 +282,11 @@ export function SchedulerWrapper({
 
           if (raw.nupaths && raw.nupaths.length > 0) {
             newFilters.nupaths = raw.nupaths
-                .map((id: number) => nupathIdToShort.get(id))
-                .filter(
-                    (short: string | undefined): short is string =>
-                        short !== undefined,
-                );
+              .map((id: number) => nupathIdToShort.get(id))
+              .filter(
+                (short: string | undefined): short is string =>
+                  short !== undefined,
+              );
           }
 
           setFilters(newFilters);
@@ -292,43 +296,43 @@ export function SchedulerWrapper({
           if (allCourseIds.length > 0) {
             const courseToSectionsMap = new Map<number, SectionWithCourse[]>();
             await Promise.all(
-                allCourseIds.map(async (courseId) => {
-                  try {
-                    const sectionsResponse = await fetch(
-                        `/api/scheduler/sections/${courseId}`,
-                    );
-                    if (!sectionsResponse.ok) {
-                      throw new Error(
-                          `Failed to fetch sections: ${sectionsResponse.status}`,
-                      );
-                    }
-                    const sections = await sectionsResponse.json();
-                    courseToSectionsMap.set(courseId, sections);
-                  } catch (error) {
-                    console.error(
-                        `Failed to fetch sections for course ${courseId}:`,
-                        error,
+              allCourseIds.map(async (courseId) => {
+                try {
+                  const sectionsResponse = await fetch(
+                    `/api/scheduler/sections/${courseId}`,
+                  );
+                  if (!sectionsResponse.ok) {
+                    throw new Error(
+                      `Failed to fetch sections: ${sectionsResponse.status}`,
                     );
                   }
-                }),
+                  const sections = await sectionsResponse.json();
+                  courseToSectionsMap.set(courseId, sections);
+                } catch (error) {
+                  console.error(
+                    `Failed to fetch sections for course ${courseId}:`,
+                    error,
+                  );
+                }
+              }),
             );
 
             const lockedCourseIdsArray = Array.from(lockedCourseIds);
             const optionalCourseIdsArray = allCourseIds.filter(
-                (id) => !lockedCourseIdsArray.includes(id),
+              (id) => !lockedCourseIdsArray.includes(id),
             );
 
             const params = new URLSearchParams();
             if (optionalCourseIdsArray.length > 0) {
               params.append(
-                  "optionalCourseIds",
-                  optionalCourseIdsArray.join(","),
+                "optionalCourseIds",
+                optionalCourseIdsArray.join(","),
               );
             }
             applyFiltersToParams(params, newFilters);
 
             const schedulesResponse = await fetch(
-                `/api/scheduler/generate-schedules?${params.toString()}`,
+              `/api/scheduler/generate-schedules?${params.toString()}`,
             );
 
             if (schedulesResponse.ok) {
@@ -337,8 +341,8 @@ export function SchedulerWrapper({
               setCourseToSections(courseToSectionsMap);
             } else {
               console.error(
-                  "Failed to generate schedules:",
-                  schedulesResponse.status,
+                "Failed to generate schedules:",
+                schedulesResponse.status,
               );
             }
           }
@@ -418,11 +422,11 @@ export function SchedulerWrapper({
 
         if (planData.nupaths && planData.nupaths.length > 0) {
           newFilters.nupaths = planData.nupaths
-              .map((id: number) => nupathIdToShort.get(id))
-              .filter(
-                  (short: string | undefined): short is string =>
-                      short !== undefined,
-              );
+            .map((id: number) => nupathIdToShort.get(id))
+            .filter(
+              (short: string | undefined): short is string =>
+                short !== undefined,
+            );
         }
 
         setFilters(newFilters);
@@ -434,48 +438,48 @@ export function SchedulerWrapper({
             const courseToSectionsMap = new Map<number, SectionWithCourse[]>();
 
             await Promise.all(
-                allCourseIds.map(async (courseId) => {
-                  try {
-                    const sectionsResponse = await fetch(
-                        `/api/scheduler/sections/${courseId}`,
-                    );
-                    if (!sectionsResponse.ok) {
-                      throw new Error(
-                          `Failed to fetch sections: ${sectionsResponse.status}`,
-                      );
-                    }
-                    const sections = await sectionsResponse.json();
-                    courseToSectionsMap.set(courseId, sections);
-                  } catch (error) {
-                    console.error(
-                        `Failed to fetch sections for course ${courseId}:`,
-                        error,
+              allCourseIds.map(async (courseId) => {
+                try {
+                  const sectionsResponse = await fetch(
+                    `/api/scheduler/sections/${courseId}`,
+                  );
+                  if (!sectionsResponse.ok) {
+                    throw new Error(
+                      `Failed to fetch sections: ${sectionsResponse.status}`,
                     );
                   }
-                }),
+                  const sections = await sectionsResponse.json();
+                  courseToSectionsMap.set(courseId, sections);
+                } catch (error) {
+                  console.error(
+                    `Failed to fetch sections for course ${courseId}:`,
+                    error,
+                  );
+                }
+              }),
             );
 
             const lockedCourseIdsArray = Array.from(lockedCourseIds);
             const optionalCourseIdsArray = allCourseIds.filter(
-                (id) => !lockedCourseIdsArray.includes(id),
+              (id) => !lockedCourseIdsArray.includes(id),
             );
 
             const params = new URLSearchParams();
             if (optionalCourseIdsArray.length > 0) {
               params.append(
-                  "optionalCourseIds",
-                  optionalCourseIdsArray.join(","),
+                "optionalCourseIds",
+                optionalCourseIdsArray.join(","),
               );
             }
             applyFiltersToParams(params, newFilters);
 
             const schedulesResponse = await fetch(
-                `/api/scheduler/generate-schedules?${params.toString()}`,
+              `/api/scheduler/generate-schedules?${params.toString()}`,
             );
 
             if (!schedulesResponse.ok) {
               throw new Error(
-                  `Failed to generate schedules: ${schedulesResponse.status}`,
+                `Failed to generate schedules: ${schedulesResponse.status}`,
               );
             }
 
@@ -485,28 +489,28 @@ export function SchedulerWrapper({
             setCourseToSections(courseToSectionsMap);
 
             const generatedScheduleKeys = new Set(
-                generatedSchedules.map((schedule: SectionWithCourse[]) =>
-                    getScheduleKey(schedule),
-                ),
+              generatedSchedules.map((schedule: SectionWithCourse[]) =>
+                getScheduleKey(schedule),
+              ),
             );
 
             const favMap = new Map<string, number>();
             for (const favSchedule of planData.favoritedSchedules || []) {
               if (favSchedule.sections && Array.isArray(favSchedule.sections)) {
                 const favScheduleKey = favSchedule.sections
-                    .map((section: { sectionId: number }) => section.sectionId)
-                    .sort((a: number, b: number) => a - b)
-                    .join("|");
+                  .map((section: { sectionId: number }) => section.sectionId)
+                  .sort((a: number, b: number) => a - b)
+                  .join("|");
                 if (!generatedScheduleKeys.has(favScheduleKey)) {
                   try {
                     await fetch(
-                        `/api/scheduler/favorited-schedules/${favSchedule.id}`,
-                        { method: "DELETE" },
+                      `/api/scheduler/favorited-schedules/${favSchedule.id}`,
+                      { method: "DELETE" },
                     );
                   } catch (error) {
                     console.error(
-                        `Failed to unfavorite schedule ${favSchedule.id}:`,
-                        error,
+                      `Failed to unfavorite schedule ${favSchedule.id}:`,
+                      error,
                     );
                   }
                 } else {
@@ -551,10 +555,11 @@ export function SchedulerWrapper({
           current = {};
         }
 
-        const { migratedPlanId: _migratedPlanId, ...currentWithoutTag } = current;
+        const { migratedPlanId: _migratedPlanId, ...currentWithoutTag } =
+          current;
 
         const courses: PlanCourse[] = Array.from(
-            courseToSections.entries(),
+          courseToSections.entries(),
         ).map(([courseId, sections]) => ({
           courseId,
           isLocked: filters.lockedCourseIds?.has(courseId) ?? false,
@@ -565,14 +570,14 @@ export function SchedulerWrapper({
         }));
 
         const campusId = filters.desiredCampus
-            ? (campusNameToId.get(filters.desiredCampus) ?? undefined)
-            : undefined;
+          ? (campusNameToId.get(filters.desiredCampus) ?? undefined)
+          : undefined;
 
         const nupathIds = filters.nupaths
-            ? filters.nupaths
-                .map((short) => nupathShortToId.get(short))
-                .filter((id): id is number => id !== undefined)
-            : undefined;
+          ? filters.nupaths
+              .map((short) => nupathShortToId.get(short))
+              .filter((id): id is number => id !== undefined)
+          : undefined;
 
         setGuestPlan({
           ...currentWithoutTag,
@@ -594,7 +599,7 @@ export function SchedulerWrapper({
       // SIGNED-IN PATH: unchanged from the original implementation.
       try {
         const setsEqual = (a: Set<number>, b: Set<number>) =>
-            a.size === b.size && [...a].every((id) => b.has(id));
+          a.size === b.size && [...a].every((id) => b.has(id));
 
         const currentLocked = filters.lockedCourseIds ?? new Set();
         const currentHidden = filters.hiddenSectionIds ?? new Set();
@@ -630,22 +635,22 @@ export function SchedulerWrapper({
 
         if (filters.nupaths && filters.nupaths.length > 0) {
           updateData.nupaths = filters.nupaths
-              .map((short: string) => nupathShortToId.get(short))
-              .filter((id): id is number => id !== undefined);
+            .map((short: string) => nupathShortToId.get(short))
+            .filter((id): id is number => id !== undefined);
         } else {
           updateData.nupaths = [];
         }
 
         if (lockedChanged || hiddenChanged) {
           const courses = Array.from(courseToSections.entries()).map(
-              ([courseId, sections]) => ({
-                courseId,
-                isLocked: filters.lockedCourseIds?.has(courseId) ?? false,
-                sections: sections.map((section) => ({
-                  sectionId: section.id,
-                  isHidden: filters.hiddenSectionIds?.has(section.id) ?? false,
-                })),
-              }),
+            ([courseId, sections]) => ({
+              courseId,
+              isLocked: filters.lockedCourseIds?.has(courseId) ?? false,
+              sections: sections.map((section) => ({
+                sectionId: section.id,
+                isHidden: filters.hiddenSectionIds?.has(section.id) ?? false,
+              })),
+            }),
           );
           updateData.courses = courses;
 
@@ -665,9 +670,9 @@ export function SchedulerWrapper({
 
         if (!response.ok) {
           console.error(
-              "Failed to update plan:",
-              response.status,
-              response.statusText,
+            "Failed to update plan:",
+            response.status,
+            response.statusText,
           );
         }
       } catch (error) {
@@ -687,41 +692,41 @@ export function SchedulerWrapper({
   ]);
 
   const regenerateSchedules = useCallback(
-      async (lockedCourseIds: Set<number>) => {
-        if (courseToSections.size === 0) return;
+    async (lockedCourseIds: Set<number>) => {
+      if (courseToSections.size === 0) return;
 
-        setIsLoadingSchedules(true);
-        try {
-          const allCourseIds = Array.from(courseToSections.keys());
-          const lockedCourseIdsArray = Array.from(lockedCourseIds);
-          const optionalCourseIdsArray = allCourseIds.filter(
-              (id) => !lockedCourseIdsArray.includes(id),
-          );
+      setIsLoadingSchedules(true);
+      try {
+        const allCourseIds = Array.from(courseToSections.keys());
+        const lockedCourseIdsArray = Array.from(lockedCourseIds);
+        const optionalCourseIdsArray = allCourseIds.filter(
+          (id) => !lockedCourseIdsArray.includes(id),
+        );
 
-          const params = new URLSearchParams();
-          if (optionalCourseIdsArray.length > 0) {
-            params.append("optionalCourseIds", optionalCourseIdsArray.join(","));
-          }
-          applyFiltersToParams(params, { ...filters, lockedCourseIds });
-
-          const response = await fetch(
-              `/api/scheduler/generate-schedules?${params.toString()}`,
-          );
-
-          if (!response.ok) {
-            console.error("Failed to regenerate schedules:", response.status);
-            return;
-          }
-
-          const newSchedules = await response.json();
-          setSchedules(newSchedules);
-        } catch (error) {
-          console.error("Error regenerating schedules:", error);
-        } finally {
-          setIsLoadingSchedules(false);
+        const params = new URLSearchParams();
+        if (optionalCourseIdsArray.length > 0) {
+          params.append("optionalCourseIds", optionalCourseIdsArray.join(","));
         }
-      },
-      [courseToSections, filters],
+        applyFiltersToParams(params, { ...filters, lockedCourseIds });
+
+        const response = await fetch(
+          `/api/scheduler/generate-schedules?${params.toString()}`,
+        );
+
+        if (!response.ok) {
+          console.error("Failed to regenerate schedules:", response.status);
+          return;
+        }
+
+        const newSchedules = await response.json();
+        setSchedules(newSchedules);
+      } catch (error) {
+        console.error("Error regenerating schedules:", error);
+      } finally {
+        setIsLoadingSchedules(false);
+      }
+    },
+    [courseToSections, filters],
   );
 
   const onSchedulesGenerated = useCallback(() => {
@@ -753,8 +758,8 @@ export function SchedulerWrapper({
   const colorMap = useMemo(() => getCourseColorMap(schedules), [schedules]);
 
   const currentScheduleKey =
-      selectedScheduleKey ??
-      (schedules.length > 0 ? getScheduleKey(schedules[0]) : null);
+    selectedScheduleKey ??
+    (schedules.length > 0 ? getScheduleKey(schedules[0]) : null);
 
   const handleToggleFavorite = (key: string) => {
     const isFavorited = favoritedSchedules.has(key);
@@ -794,8 +799,8 @@ export function SchedulerWrapper({
         }
       } else {
         const schedule =
-            schedules.find((s) => getScheduleKey(s) === key) ??
-            schedules.find((s) => getScheduleKey(s) === key);
+          schedules.find((s) => getScheduleKey(s) === key) ??
+          schedules.find((s) => getScheduleKey(s) === key);
 
         if (!schedule) {
           console.error("Could not find schedule to favorite");
@@ -808,7 +813,7 @@ export function SchedulerWrapper({
         }
 
         const sectionIds = (schedule as SectionWithCourse[]).map(
-            (section: SectionWithCourse) => section.id,
+          (section: SectionWithCourse) => section.id,
         );
 
         fetch("/api/scheduler/favorited-schedules", {
@@ -820,36 +825,36 @@ export function SchedulerWrapper({
             sectionIds,
           }),
         })
-            .then((response) => {
-              if (!response.ok) {
-                return response.json().then((error) => {
-                  throw new Error(JSON.stringify(error));
-                });
-              }
-              return response.json();
-            })
-            .then((data) => {
-              setFavoritedSchedules((current) => {
-                const updated = new Map(current);
-                updated.set(key, data.id);
-                return updated;
+          .then((response) => {
+            if (!response.ok) {
+              return response.json().then((error) => {
+                throw new Error(JSON.stringify(error));
               });
-            })
-            .catch((error) => {
-              console.error("Error favoriting schedule:", error);
-              setFavoritedSchedules((current) => {
-                const updated = new Map(current);
-                updated.delete(key);
-                return updated;
-              });
+            }
+            return response.json();
+          })
+          .then((data) => {
+            setFavoritedSchedules((current) => {
+              const updated = new Map(current);
+              updated.set(key, data.id);
+              return updated;
             });
+          })
+          .catch((error) => {
+            console.error("Error favoriting schedule:", error);
+            setFavoritedSchedules((current) => {
+              const updated = new Map(current);
+              updated.delete(key);
+              return updated;
+            });
+          });
       }
     }, 300);
   };
 
   const isFavorited = currentScheduleKey
-      ? favoritedSchedules.has(currentScheduleKey)
-      : false;
+    ? favoritedSchedules.has(currentScheduleKey)
+    : false;
 
   useEffect(() => {
     return () => {
@@ -860,60 +865,60 @@ export function SchedulerWrapper({
   }, []);
 
   return (
-      <div className="flex h-[calc(100vh-72px)] w-full overflow-hidden">
-        <div className="w-fit shrink-0 overflow-hidden">
-          <FilterPanel
-              filters={filters}
-              onFiltersChange={setFilters}
-              nupathOptions={nupathOptions}
-              courseToSections={courseToSections}
-              hiddenSectionIds={filters.hiddenSectionIds ?? new Set()}
-              onToggleHiddenSection={toggleHiddenSection}
-              terms={terms}
-              lockedCourseIds={filters.lockedCourseIds ?? new Set()}
-              onLockedCourseIdsChange={handleLockedCourseIdsChange}
-              planId={planIdFromUrl ? parseInt(planIdFromUrl) : undefined}
-              onSchedulesGenerated={onSchedulesGenerated}
-              isGuest={!signedIn}
-          />
-        </div>
-        <div className="flex min-w-0 flex-1 overflow-hidden pl-6">
-          <div className="min-w-0 flex-1">
-            <p className="text-neu4 mb-1 text-sm font-bold uppercase">
-              {planName}
-            </p>
-            <SchedulerView
-                schedules={schedules}
-                allSchedules={schedules}
-                selectedScheduleKey={currentScheduleKey}
-                colorMap={colorMap}
-                isFavorited={isFavorited}
-                isLoading={
-                    isLoadingSchedules || (!!planIdFromUrl && !hasLoadedOnce)
-                }
-                sidebarTab={sidebarTab}
-                onToggleFavorite={() => {
-                  if (currentScheduleKey) {
-                    handleToggleFavorite(currentScheduleKey);
-                  }
-                }}
-                isGuest={!signedIn}
-            />
-          </div>
-          <ScheduleSidebar
-              allSchedules={schedules}
-              filteredSchedules={schedules}
-              favoritedKeys={favoritedSchedules}
-              selectedScheduleKey={currentScheduleKey}
-              colorMap={colorMap}
-              isLoading={isLoadingSchedules || (!!planIdFromUrl && !hasLoadedOnce)}
-              activeTab={sidebarTab}
-              onTabChange={setSidebarTab}
-              onSelectSchedule={setSelectedScheduleKey}
-              onToggleFavorite={handleToggleFavorite}
-              isGuest={!signedIn}
-          />
-        </div>
+    <div className="flex h-[calc(100vh-72px)] w-full overflow-hidden">
+      <div className="w-fit shrink-0 overflow-hidden">
+        <FilterPanel
+          filters={filters}
+          onFiltersChange={setFilters}
+          nupathOptions={nupathOptions}
+          courseToSections={courseToSections}
+          hiddenSectionIds={filters.hiddenSectionIds ?? new Set()}
+          onToggleHiddenSection={toggleHiddenSection}
+          terms={terms}
+          lockedCourseIds={filters.lockedCourseIds ?? new Set()}
+          onLockedCourseIdsChange={handleLockedCourseIdsChange}
+          planId={planIdFromUrl ? parseInt(planIdFromUrl) : undefined}
+          onSchedulesGenerated={onSchedulesGenerated}
+          isGuest={!signedIn}
+        />
       </div>
+      <div className="flex min-w-0 flex-1 overflow-hidden pl-6">
+        <div className="min-w-0 flex-1">
+          <p className="text-neu4 mb-1 text-sm font-bold uppercase">
+            {planName}
+          </p>
+          <SchedulerView
+            schedules={schedules}
+            allSchedules={schedules}
+            selectedScheduleKey={currentScheduleKey}
+            colorMap={colorMap}
+            isFavorited={isFavorited}
+            isLoading={
+              isLoadingSchedules || (!!planIdFromUrl && !hasLoadedOnce)
+            }
+            sidebarTab={sidebarTab}
+            onToggleFavorite={() => {
+              if (currentScheduleKey) {
+                handleToggleFavorite(currentScheduleKey);
+              }
+            }}
+            isGuest={!signedIn}
+          />
+        </div>
+        <ScheduleSidebar
+          allSchedules={schedules}
+          filteredSchedules={schedules}
+          favoritedKeys={favoritedSchedules}
+          selectedScheduleKey={currentScheduleKey}
+          colorMap={colorMap}
+          isLoading={isLoadingSchedules || (!!planIdFromUrl && !hasLoadedOnce)}
+          activeTab={sidebarTab}
+          onTabChange={setSidebarTab}
+          onSelectSchedule={setSelectedScheduleKey}
+          onToggleFavorite={handleToggleFavorite}
+          isGuest={!signedIn}
+        />
+      </div>
+    </div>
   );
 }

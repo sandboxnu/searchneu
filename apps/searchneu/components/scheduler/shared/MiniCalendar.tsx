@@ -7,6 +7,12 @@ import {
   getSectionColor,
 } from "@/lib/scheduler/courseColors";
 import { timeToMinutes } from "./utils";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { cn } from "@/lib/cn";
 
 interface MiniCalendarProps {
   schedule: SectionWithCourse[];
@@ -17,6 +23,7 @@ interface MiniCalendarProps {
   onClick: () => void;
   onToggleFavorite: () => void;
   showFavorite?: boolean;
+  isGuest?: boolean;
 }
 
 const MINI_START_HOUR = 7;
@@ -58,6 +65,7 @@ export const MiniCalendar = memo(function MiniCalendar({
   onClick,
   onToggleFavorite,
   showFavorite = true,
+  isGuest = false,
 }: MiniCalendarProps) {
   const asyncCourses = schedule.filter(
     (section) =>
@@ -72,6 +80,12 @@ export const MiniCalendar = memo(function MiniCalendar({
       section.meetingTimes.length > 0 &&
       section.meetingTimes.some((mt) => mt.days && mt.days.length > 0),
   );
+
+  function handleStarClick(e: React.MouseEvent) {
+    e.stopPropagation();
+    if (isGuest) return;
+    onToggleFavorite();
+  }
 
   return (
     <div
@@ -161,28 +175,39 @@ export const MiniCalendar = memo(function MiniCalendar({
         <span className="text-neu7 text-[14px] font-semibold">
           Schedule {scheduleIndex + 1}
         </span>
-        {showFavorite && (
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onToggleFavorite();
-            }}
-            className="cursor-pointer p-0.5"
-          >
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill={isFavorited ? "#E63946" : "none"}
-              stroke={isFavorited ? "#E63946" : "#858585"}
-              strokeWidth="2"
-              strokeLinejoin="round"
-              strokeLinecap="round"
-            >
-              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-            </svg>
-          </button>
-        )}
+        <Tooltip>
+          <TooltipTrigger
+            delay={0}
+            render={
+              <button
+                onClick={handleStarClick}
+                aria-disabled={isGuest}
+                className={cn(
+                  "cursor-pointer p-0.5",
+                  isGuest && "cursor-not-allowed opacity-50",
+                )}
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill={isFavorited ? "#E63946" : "none"}
+                  stroke={isFavorited ? "#E63946" : "#858585"}
+                  strokeWidth="2"
+                  strokeLinejoin="round"
+                  strokeLinecap="round"
+                >
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                </svg>
+              </button>
+            }
+          />
+          {isGuest && (
+            <TooltipContent>
+              <p>Sign in to favourite schedules</p>
+            </TooltipContent>
+          )}
+        </Tooltip>
       </div>
     </div>
   );

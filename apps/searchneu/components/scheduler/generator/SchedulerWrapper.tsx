@@ -813,7 +813,7 @@ export function SchedulerWrapper({
                 handleToggleFavorite(currentScheduleKey);
               }
             }}
-            showFavorite={!!signedIn}
+            isGuest={!signedIn}
           />
         </div>
         <ScheduleSidebar
@@ -827,7 +827,7 @@ export function SchedulerWrapper({
           onTabChange={setSidebarTab}
           onSelectSchedule={setSelectedScheduleKey}
           onToggleFavorite={handleToggleFavorite}
-          showFavorites={!!signedIn}
+          isGuest={!signedIn}
         />
       </div>
     </div>

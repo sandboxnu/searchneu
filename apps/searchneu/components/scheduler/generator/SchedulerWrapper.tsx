@@ -532,7 +532,14 @@ export function SchedulerWrapper({
     };
 
     loadPlan();
-  }, [campusIdToName, filters, nupathIdToShort, planIdFromUrl, planRefreshTrigger, signedIn]);
+  }, [
+    campusIdToName,
+    filters,
+    nupathIdToShort,
+    planIdFromUrl,
+    planRefreshTrigger,
+    signedIn,
+  ]);
 
   // Update plan when filters change
   useEffect(() => {

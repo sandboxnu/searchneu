@@ -146,7 +146,8 @@ export function ScheduleSidebar({
     (key: string) => {
       onSelectSchedule(key);
       scrollRef.current?.focus({ preventScroll: true });
-    }, [onSelectSchedule]
+    },
+    [onSelectSchedule],
   );
 
   useEffect(() => {
@@ -154,26 +155,31 @@ export function ScheduleSidebar({
   });
 
   const moveSelection = useCallback(
-      (direction: 1 | -1) => {
-        if (scheduleKeys.length === 0) return;
-        const current = selectedScheduleKey ? scheduleKeys.indexOf(selectedScheduleKey) : -1;
-        const next = (current === -1) ? 0 : Math.min(Math.max(current + direction, 0), scheduleKeys.length - 1);
-        if (next === current) return;
-        onSelectSchedule(scheduleKeys[next]);
-        virtualizer.scrollToIndex(next, { align: "auto" });
-      },
-      [scheduleKeys, selectedScheduleKey, onSelectSchedule, virtualizer]
+    (direction: 1 | -1) => {
+      if (scheduleKeys.length === 0) return;
+      const current = selectedScheduleKey
+        ? scheduleKeys.indexOf(selectedScheduleKey)
+        : -1;
+      const next =
+        current === -1
+          ? 0
+          : Math.min(Math.max(current + direction, 0), scheduleKeys.length - 1);
+      if (next === current) return;
+      onSelectSchedule(scheduleKeys[next]);
+      virtualizer.scrollToIndex(next, { align: "auto" });
+    },
+    [scheduleKeys, selectedScheduleKey, onSelectSchedule, virtualizer],
   );
 
   useHotkey("ArrowDown", () => moveSelection(1), {
     target: scrollRef,
-    preventDefault: true
+    preventDefault: true,
   });
 
   useHotkey("ArrowUp", () => moveSelection(-1), {
     target: scrollRef,
-    preventDefault: true
-  })
+    preventDefault: true,
+  });
 
   const handleToggleFav = useCallback(
     (key: string) => onToggleFavorite(key),

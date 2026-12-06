@@ -27,7 +27,6 @@ interface SchedulerViewProps {
   isLoading: boolean;
   sidebarTab: SidebarTab;
   onToggleFavorite: () => void;
-  showFavorite?: boolean;
   isGuest?: boolean;
 }
 

@@ -64,7 +64,6 @@ export const MiniCalendar = memo(function MiniCalendar({
   scheduleIndex,
   onClick,
   onToggleFavorite,
-  showFavorite = true,
   isGuest = false,
 }: MiniCalendarProps) {
   const asyncCourses = schedule.filter(

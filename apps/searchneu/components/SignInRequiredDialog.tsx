@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import {
   Dialog,
   DialogContent,
@@ -30,7 +30,6 @@ export function SignInRequiredDialog({
 }) {
   const { data: session, isPending } = authClient.useSession();
   const isSmallScreen = useIsSmallScreen();
-  const pathname = usePathname();
   const router = useRouter();
 
   const [dismissed, setDismissed] = useState(false);

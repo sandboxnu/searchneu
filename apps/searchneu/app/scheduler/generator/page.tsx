@@ -6,7 +6,7 @@ import { getNupaths } from "@/lib/dal/nupaths";
 import { db, nupathsT, savedPlansT } from "@/lib/db";
 import { auth } from "@/lib/auth/auth";
 import { headers } from "next/headers";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { eq, and } from "drizzle-orm";
 
 export default async function Page({

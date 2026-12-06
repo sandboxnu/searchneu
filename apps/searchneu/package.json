@@ -17,6 +17,7 @@
     "@opentelemetry/api": "^1.9.1",
     "@sneu/db": "workspace:*",
     "@sneu/scraper": "workspace:*",
+    "@tanstack/react-hotkeys": "^0.29.6",
     "@tanstack/react-virtual": "^3.14.21",
     "@vercel/analytics": "^2.0.1",
     "@vercel/otel": "^2.1.3",

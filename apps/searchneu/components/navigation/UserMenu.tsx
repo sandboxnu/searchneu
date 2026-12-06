@@ -3,6 +3,7 @@
 import { SignIn } from "../SignIn";
 import { Button } from "../ui/button";
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,6 +17,7 @@ import { authClient } from "@/lib/auth/auth-client";
 export function UserIcon() {
   const [showSI, setShowSI] = useState(false);
   const { data: session, isPending } = authClient.useSession();
+  const pathname = usePathname();
 
   if (!isPending && session) {
     return <UserMenu />;
@@ -26,7 +28,9 @@ export function UserIcon() {
       <Button className="h-9 font-bold" onClick={() => setShowSI(!showSI)}>
         Sign In
       </Button>
-      {showSI && <SignIn closeFn={() => setShowSI(false)} />}
+      {showSI && (
+        <SignIn redirectUrl={pathname} closeFn={() => setShowSI(false)} />
+      )}
     </>
   );
 }

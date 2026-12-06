@@ -20,10 +20,11 @@ import {
   CourseReq,
   ExistingPlanData,
   ModalCourse,
+  PlanData,
   SelectedCourseGroupData,
 } from "@/lib/scheduler/types";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "../../../ui/button";
 import {
   Dialog,
@@ -35,6 +36,8 @@ import {
 import { ModalSearchBar } from "./ModalSearchBar";
 import ModalSearchResults from "./ModalSearchResults";
 import SelectedCourseGroup from "./SelectedCourseGroup";
+import { authClient } from "@/lib/auth/auth-client";
+import { SCHEDULER_GUEST_PLAN_KEY } from "@/lib/scheduler/useLocalStorage";
 
 interface AddCoursesModalProps {
   open: boolean;
@@ -47,6 +50,8 @@ interface AddCoursesModalProps {
 
 export default function AddCoursesModal(props: AddCoursesModalProps) {
   const router = useRouter();
+  const { data: session, isPending } = authClient.useSession();
+  const signedIn = isPending || session;
 
   const [numCourses, setNumCourses] = useState<number>(4);
   const [searchQuery, setSearchQuery] = useState("");
@@ -57,8 +62,6 @@ export default function AddCoursesModal(props: AddCoursesModalProps) {
   const [initialExistingPlan, setInitialExistingPlan] =
     useState<ExistingPlanData | null>(null);
 
-  // Fetch existing plan data if planId is provided (for updating)
-  // Refetch whenever the modal is opened to ensure we have the latest plan data
   useEffect(() => {
     if (!props.planId || !props.open) return;
 
@@ -82,6 +85,36 @@ export default function AddCoursesModal(props: AddCoursesModalProps) {
     fetchExistingPlan();
   }, [props.planId, props.open]);
 
+  const guestPlanSyncRef = useRef(false);
+
+  useEffect(() => {
+    if (!props.open) {
+      guestPlanSyncRef.current = false;
+      return;
+    }
+    if (signedIn || guestPlanSyncRef.current) return;
+    guestPlanSyncRef.current = true;
+
+    let raw: PlanData | null = null;
+    try {
+      const item = window.localStorage.getItem(SCHEDULER_GUEST_PLAN_KEY);
+      raw = item ? (JSON.parse(item) as PlanData) : null;
+    } catch {
+      raw = null;
+    }
+
+    if (raw?.courses) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setInitialExistingPlan({
+        courses: raw.courses,
+        numCourses: raw.numCourses,
+      });
+      if (raw.numCourses !== undefined) {
+        setNumCourses(raw.numCourses);
+      }
+    }
+  }, [signedIn, props.open]);
+
   const activeTerm = props.selectedTerm ?? props.terms.neu[0];
   const activeTermLabel = Object.values(props.terms)
     .flat()
@@ -97,7 +130,73 @@ export default function AddCoursesModal(props: AddCoursesModalProps) {
     async (courseIds: number[], numCoursesValue: number) => {
       setIsGenerating(true);
       try {
-        // Fetch latest plan data in case filters were updated while modal was open
+        if (!signedIn) {
+          const sectionsByCourseId = await fetchSectionsForCourses(courseIds);
+
+          let current: Partial<PlanData> = {};
+          try {
+            const item = window.localStorage.getItem(SCHEDULER_GUEST_PLAN_KEY);
+            current = item ? (JSON.parse(item) as PlanData) : {};
+          } catch {
+            current = {};
+          }
+
+          const existingPlanForUpdate = current.courses
+            ? { courses: current.courses }
+            : initialExistingPlan;
+
+          const courses = courseIds.map((courseId) => {
+            const sections = sectionsByCourseId.get(courseId) ?? [];
+            const existingCourse = existingPlanForUpdate?.courses.find(
+              (c) => c.courseId === courseId,
+            );
+
+            if (existingCourse) {
+              return {
+                courseId,
+                isLocked: existingCourse.isLocked,
+                sections: sections.map((s) => {
+                  const existingSection = existingCourse.sections.find(
+                    (es) => es.sectionId === s.id,
+                  );
+                  return {
+                    sectionId: s.id,
+                    isHidden: existingSection?.isHidden ?? false,
+                  };
+                }),
+              };
+            }
+            return {
+              courseId,
+              isLocked: false,
+              sections: sections.map((s) => ({
+                sectionId: s.id,
+                isHidden: false,
+              })),
+            };
+          });
+
+          window.localStorage.setItem(
+            SCHEDULER_GUEST_PLAN_KEY,
+            JSON.stringify({
+              ...current,
+              name: current.name ?? "Plan",
+              numCourses: numCoursesValue,
+              courses,
+            }),
+          );
+          window.dispatchEvent(
+            new CustomEvent("local-storage-sync", {
+              detail: { key: SCHEDULER_GUEST_PLAN_KEY },
+            }),
+          );
+
+          props.callback?.();
+          props.closeFn();
+          return;
+        }
+
+        // SIGNED-IN PATH: unchanged from the original implementation.
         let latestPlanData: ExistingPlanData | null = null;
         if (props.planId) {
           try {
@@ -115,7 +214,6 @@ export default function AddCoursesModal(props: AddCoursesModalProps) {
 
         const sectionsByCourseId = await fetchSectionsForCourses(courseIds);
 
-        // Build courses array, preserving lock/hidden status from the latest plan data
         const existingPlanForUpdate = latestPlanData || initialExistingPlan;
         const courses = courseIds.map((courseId) => {
           const sections = sectionsByCourseId.get(courseId) ?? [];
@@ -187,11 +285,9 @@ export default function AddCoursesModal(props: AddCoursesModalProps) {
         setIsGenerating(false);
       }
     },
-    [activeTerm, router, props, initialExistingPlan],
+    [activeTerm, router, props, initialExistingPlan, signedIn],
   );
 
-  // Initialize modal with existing plan courses if updating
-  // Only use initialExistingPlan to avoid reinitializing course selection during handleGenerateSchedules
   useEffect(() => {
     const courseIdsToLoad = initialExistingPlan
       ? initialExistingPlan.courses.map((c) => c.courseId)

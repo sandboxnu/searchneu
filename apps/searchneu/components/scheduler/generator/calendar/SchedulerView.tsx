@@ -39,7 +39,6 @@ export function SchedulerView({
   isLoading,
   sidebarTab,
   onToggleFavorite,
-  showFavorite = true,
   isGuest = false,
 }: SchedulerViewProps) {
   const currentSchedule = useMemo(() => {

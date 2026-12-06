@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useCallback } from "react";
+import { useMemo, useRef, useCallback, useEffect } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { type SectionWithCourse } from "@/lib/scheduler/filters";
 import { type CourseColor } from "@/lib/scheduler/courseColors";
@@ -13,6 +13,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useHotkey } from "@tanstack/react-hotkeys";
 
 export type SidebarTab = "favorites" | "filters" | "all";
 
@@ -142,9 +143,43 @@ export function ScheduleSidebar({
   });
 
   const handleSelect = useCallback(
-    (key: string) => onSelectSchedule(key),
+    (key: string) => {
+      onSelectSchedule(key);
+      scrollRef.current?.focus({ preventScroll: true });
+    },
     [onSelectSchedule],
   );
+
+  useEffect(() => {
+    scrollRef.current?.focus({ preventScroll: true });
+  });
+
+  const moveSelection = useCallback(
+    (direction: 1 | -1) => {
+      if (scheduleKeys.length === 0) return;
+      const current = selectedScheduleKey
+        ? scheduleKeys.indexOf(selectedScheduleKey)
+        : -1;
+      const next =
+        current === -1
+          ? 0
+          : Math.min(Math.max(current + direction, 0), scheduleKeys.length - 1);
+      if (next === current) return;
+      onSelectSchedule(scheduleKeys[next]);
+      virtualizer.scrollToIndex(next, { align: "auto" });
+    },
+    [scheduleKeys, selectedScheduleKey, onSelectSchedule, virtualizer],
+  );
+
+  useHotkey("ArrowDown", () => moveSelection(1), {
+    target: scrollRef,
+    preventDefault: true,
+  });
+
+  useHotkey("ArrowUp", () => moveSelection(-1), {
+    target: scrollRef,
+    preventDefault: true,
+  });
 
   const handleToggleFav = useCallback(
     (key: string) => onToggleFavorite(key),
@@ -219,7 +254,8 @@ export function ScheduleSidebar({
       {/* Virtualized schedule list */}
       <div
         ref={scrollRef}
-        className="flex-1 scrollbar-none overflow-y-auto px-3 pt-3 pb-4 [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+        tabIndex={0}
+        className="flex-1 scrollbar-none overflow-y-auto px-3 pt-3 pb-4 outline-none [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
       >
         {displayedSchedules.length > 0 ? (
           <div

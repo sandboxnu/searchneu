@@ -114,14 +114,14 @@ function opened(
   return previous === 0 && next !== undefined && next > 0;
 }
 
-const NOTIF_TIERS = [5, 2, 1, 0];
+const NOTIF_TIERS = [5, 0];
 
 /**
  * Determines if a section's seat count has changed upon update.
  *
  * Changes are _currently_ defined as:
  * - A seat opening (0 to any number)
- * - Sitting within the tiers [5, 2, 1, 0] seats remaining
+ * - Sitting within the tiers [5, 0] seats remaining
  *
  * @param update the updated section
  * @param field seats remaining
@@ -133,11 +133,11 @@ function changed(
 ): boolean {
   const next = update.changes[field];
   const previous = update.before[field];
-  if (previous === undefined || next === undefined) {
+  if (previous === undefined || next === undefined || previous === next) {
     return false;
   }
   // notifies if no seats remaining
-  if (next === 0) {
+  if (next <= 0) {
     return true;
   }
   // notifies if a section has an opening
@@ -145,16 +145,7 @@ function changed(
     return true;
   }
   // notifies if a section's seat count has decreased within a tier
-  for (let i = 0; i < NOTIF_TIERS.length - 1; i++) {
-    if (
-      previous > NOTIF_TIERS[i] &&
-      NOTIF_TIERS[i] >= next &&
-      NOTIF_TIERS[i + 1] <= next
-    ) {
-      return true;
-    }
-  }
-  return false;
+  return NOTIF_TIERS.some((tier) => previous > tier && next <= tier);
 }
 
 /**

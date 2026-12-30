@@ -6,24 +6,21 @@
     "build": "next build",
     "dev": "next dev --port 3001",
     "start": "next start",
-    "types:check": "fumadocs-mdx && tsc --noEmit",
-    "postinstall": "fumadocs-mdx",
+    "types:check": "next typegen && tsc --noEmit",
     "lint": "eslint .",
     "typecheck": "pnpm run types:check"
   },
   "dependencies": {
-    "fumadocs-core": "16.9.3",
-    "fumadocs-mdx": "15.0.10",
-    "fumadocs-openapi": "^10.10.3",
-    "fumadocs-twoslash": "^3.3.1",
-    "fumadocs-ui": "16.9.3",
+    "fumadocs-core": "17.0.7",
+    "fumadocs-mdx": "16.1.7",
+    "fumadocs-openapi": "^13.0.3",
+    "fumadocs-twoslash": "^4.0.8",
+    "fumadocs-ui": "17.0.7",
     "lucide-react": "^1.96.0",
     "next": "16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "remark-directive": "^4.0.0",
-    "shiki": "^4.8.2",
-    "twoslash": "^0.3.10"
+    "remark-directive": "^4.0.0"
   },
   "devDependencies": {
     "@sneu/eslint-config": "workspace:*",
@@ -33,8 +30,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.5",
-    "json-schema-typed": "^8.0.2",
-    "openapi-types": "^12.1.3",
+    "json-schema-typed": "^9.0.0",
     "postcss": "^8.5.35",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3"

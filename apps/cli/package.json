@@ -6,6 +6,7 @@
   "scripts": {
     "build": "tsc",
     "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
     "cli": "node --env-file .env --import tsx ./src/cli.ts"
   },
   "dependencies": {

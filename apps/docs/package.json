@@ -8,7 +8,8 @@
     "start": "next start",
     "types:check": "fumadocs-mdx && tsc --noEmit",
     "postinstall": "fumadocs-mdx",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "typecheck": "pnpm run types:check"
   },
   "dependencies": {
     "fumadocs-core": "16.9.3",

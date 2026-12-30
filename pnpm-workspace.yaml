@@ -7,9 +7,6 @@ allowBuilds:
   sharp: true
   unrs-resolver: true
 
-ignoredBuiltDependencies:
-  - sharp
-
 minimumReleaseAge: 5760
 
 # @vercel/otel's SDK packages peer-require @opentelemetry/api <1.10.0,
@@ -18,13 +15,5 @@ minimumReleaseAge: 5760
 overrides:
   "@opentelemetry/api": "1.9.1"
   # fumadocs-core 16.9.3's markdown stringifier recurses infinitely against
-  # mdast-util-to-markdown 2.2.0. Remove together with the deferred fumadocs
-  # upgrade (see apps/docs).
+  # mdast-util-to-markdown 2.2.0. Remove together with the fumadocs upgrade.
   mdast-util-to-markdown: "2.1.2"
-
-onlyBuiltDependencies:
-  - "@tailwindcss/oxide"
-  - "@vercel/speed-insights"
-  - esbuild
-  - prisma
-  - unrs-resolver

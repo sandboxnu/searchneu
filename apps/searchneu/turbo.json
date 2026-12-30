@@ -5,68 +5,40 @@
       "env": [
         "NODE_ENV",
         "DATABASE_URL",
-        "CRON_SECRET",
-        "TWILIO_ACCOUNT_SID",
-        "TWILIO_AUTH_TOKEN",
-        "TWILIO_VERIFY_SID",
-        "TWILIO_PHONE_NUMBER",
-        "TWILIO_SID",
-        "BETTER_AUTH_URL",
-        "BETTER_AUTH_SECRET",
-        "GOOGLE_CLIENT_ID",
-        "GOOGLE_CLIENT_SECRET",
+        "TWILIO_*",
+        "BETTER_AUTH_*",
+        "GOOGLE_*",
         "FLAGS_SECRET",
         "SLACK_WEBHOOK_URL",
         "VERCEL_URL",
         "VERCEL_BRANCH_URL"
-      ],
-      "dependsOn": ["^build"],
-      "inputs": ["$TURBO_DEFAULT$", ".env*"],
-      "outputs": [".next/**", "!.next/cache/**", "./dist/**"]
+      ]
     },
     "dev": {
       "env": [
         "NODE_ENV",
         "DATABASE_URL",
-        "CRON_SECRET",
-        "TWILIO_ACCOUNT_SID",
-        "TWILIO_AUTH_TOKEN",
-        "TWILIO_VERIFY_SID",
-        "TWILIO_PHONE_NUMBER",
-        "TWILIO_SID",
-        "BETTER_AUTH_URL",
-        "BETTER_AUTH_SECRET",
-        "GOOGLE_CLIENT_ID",
-        "GOOGLE_CLIENT_SECRET",
+        "TWILIO_*",
+        "BETTER_AUTH_*",
+        "GOOGLE_*",
         "FLAGS_SECRET",
         "SLACK_WEBHOOK_URL",
         "VERCEL_URL",
         "VERCEL_BRANCH_URL"
-      ],
-      "inputs": ["$TURBO_DEFAULT$", ".env*"],
-      "with": ["@sneu/db#db:studio"],
-      "persistent": true,
-      "cache": false
+      ]
     },
     "test": {
       "env": [
         "NODE_ENV",
         "DATABASE_URL",
-        "CRON_SECRET",
-        "TWILIO_ACCOUNT_SID",
-        "TWILIO_AUTH_TOKEN",
-        "TWILIO_VERIFY_SID",
-        "BETTER_AUTH_URL",
-        "BETTER_AUTH_SECRET",
-        "GOOGLE_CLIENT_ID",
-        "GOOGLE_CLIENT_SECRET",
+        "TWILIO_*",
+        "BETTER_AUTH_*",
+        "GOOGLE_*",
         "FLAGS_SECRET",
         "SLACK_WEBHOOK_URL",
         "VERCEL_URL",
         "VERCEL_BRANCH_URL"
-      ],
-      "dependsOn": ["^build"],
-      "inputs": ["$TURBO_DEFAULT$", ".env*"]
+      ]
     }
   }
 }

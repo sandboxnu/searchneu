@@ -14,3 +14,7 @@ minimumReleaseAge: 5760
 # until the OpenTelemetry SDK widens its range (exact pin: ^1.9.1 still floats to 1.10.0).
 overrides:
   "@opentelemetry/api": "1.9.1"
+
+permissions:
+  "@tanstack/react-hotkeys":
+    skills: false

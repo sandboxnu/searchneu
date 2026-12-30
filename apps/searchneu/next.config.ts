@@ -3,12 +3,7 @@ import withVercelToolbar from "@vercel/toolbar/plugins/next";
 import createMDX from "@next/mdx";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  serverExternalPackages: ["typescript"],
   pageExtensions: ["ts", "tsx", "js", "jsx", "mdx", "md"],
-  outputFileTracingIncludes: {
-    "/content/api/": ["./content/api/*"],
-  },
   // cacheComponents: true, /* BUG: unstable for the time being */
   reactCompiler: true,
 

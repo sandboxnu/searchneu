@@ -6,6 +6,7 @@
     "build": "turbo run build",
     "dev": "turbo run dev",
     "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
     "format": "prettier . --write",
     "format:check": "prettier . --check",
     "db:generate": "turbo run db:generate --filter=@sneu/db",
@@ -15,18 +16,18 @@
     "cli": "turbo run cli --filter=@sneu/cli"
   },
   "devDependencies": {
-    "prettier": "^3.9.10",
+    "prettier": "^3.10.3",
     "prettier-plugin-tailwindcss": "^0.8.1",
-    "turbo": "^2.11.10"
+    "turbo": "^2.11.17"
   },
-  "packageManager": "pnpm@11.5.2",
+  "packageManager": "pnpm@12.31.0",
   "engines": {
     "node": "26.x"
   },
   "devEngines": {
     "runtime": {
       "name": "node",
-      "version": "^26.12.1",
+      "version": "^26.15.1",
       "onFail": "download"
     }
   }

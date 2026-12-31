@@ -7,6 +7,7 @@
     "build": "tsc",
     "dev": "tsc --watch",
     "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
     "test": "node --test --import tsx \"src/**/*.test.ts\""
   },
   "exports": {
@@ -29,10 +30,6 @@
     "./upload": {
       "types": "./dist/upload/main.d.ts",
       "default": "./dist/upload/main.js"
-    },
-    "./update": {
-      "types": "./dist/update/main.d.ts",
-      "default": "./dist/update/main.js"
     },
     "./notifs": {
       "types": "./dist/update/notifs.d.ts",
@@ -65,8 +62,8 @@
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",
-    "html-entities": "^2.6.0",
-    "node-html-parser": "^9.0.5",
+    "html-entities": "^2.6.2",
+    "node-html-parser": "^9.0.23",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -74,10 +71,10 @@
     "@sneu/eslint-config": "workspace:*",
     "@sneu/tsconfig": "workspace:*",
     "@types/he": "^1.2.3",
-    "@types/node": "^26.6.5",
+    "@types/node": "^26.6.12",
     "eslint": "^9.39.5",
-    "nock": "^15.0.5",
-    "tsx": "^4.23.15",
+    "nock": "^15.0.7",
+    "tsx": "^4.23.16",
     "typescript": "^6.0.3"
   }
 }

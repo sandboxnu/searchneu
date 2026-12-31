@@ -1,13 +1,16 @@
-import { docs } from "fumadocs-mdx:collections/server";
+import { defineDocs } from "fumadocs-mdx/macro";
 import { type InferPageType, loader } from "fumadocs-core/source";
 import { lucideIconsPlugin } from "fumadocs-core/source/lucide-icons";
-import { openapiPlugin } from "fumadocs-openapi/server";
+import { bannerOpenapi } from "@/lib/openapi";
+
+const docs = defineDocs({
+  dir: "content",
+});
 
 // See https://fumadocs.dev/docs/headless/source-api for more info
-export const source = loader({
+export const source = loader(docs.toFumadocsSource(), {
   baseUrl: "/",
-  source: docs.toFumadocsSource(),
-  plugins: [lucideIconsPlugin(), openapiPlugin()],
+  plugins: [lucideIconsPlugin(), bannerOpenapi.loaderPlugin()],
 });
 
 export function getPageImage(page: InferPageType<typeof source>) {

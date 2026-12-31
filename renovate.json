@@ -9,6 +9,7 @@
   "schedule": ["* 0-4 1,15 * *"],
   "labels": ["dependencies"],
   "rangeStrategy": "bump",
+  "minimumReleaseAge": "4 days",
   "packageRules": [
     {
       "description": "Group all non-frozen dependencies into a single PR",
@@ -17,9 +18,14 @@
       "automerge": true
     },
     {
-      "description": "Freeze eslint and @eslint/js at v9 — v10 is broken",
+      "description": "Freeze eslint and @eslint/js at v9 — eslint-config-next's react, jsx-a11y and import plugins peer-require eslint <=9",
       "matchPackageNames": ["eslint", "@eslint/js"],
       "allowedVersions": "<10.0.0"
+    },
+    {
+      "description": "Freeze typescript below v7 — typescript-eslint and eslint-config-next peer-require typescript <6.1.0",
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<7.0.0"
     }
   ]
 }

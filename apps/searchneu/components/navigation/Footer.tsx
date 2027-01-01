@@ -84,7 +84,7 @@ export function Footer() {
         <div className="absolute right-30 bottom-10 left-15 flex flex-col items-center justify-between gap-4 text-center text-sm md:top-67.5 md:text-start lg:flex-row">
           <div className="flex flex-col gap-1 xl:flex-row">
             <p className="text-neu6">
-              2025 SearchNEU. Made with <CyclingHeart /> by UX Designers and
+              2027 SearchNEU. Made with <CyclingHeart /> by UX Designers and
               Developers of{" "}
               <a
                 href="https://www.sandboxnu.com/"

@@ -20,7 +20,7 @@
     "@sneu/tsconfig": "workspace:*",
     "@types/node": "^26.6.12",
     "eslint": "^9.39.5",
-    "tsx": "^4.23.16",
+    "tsx": "^4.23.18",
     "typescript": "^6.0.3"
   }
 }

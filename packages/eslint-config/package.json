@@ -13,8 +13,8 @@
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.3",
     "eslint-config-prettier": "^10.2.0",
-    "eslint-plugin-turbo": "^2.11.17",
+    "eslint-plugin-turbo": "^2.11.18",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.77.0"
+    "typescript-eslint": "^8.79.0"
   }
 }
